@@ -159,3 +159,22 @@ test('o pagină străină (ex. YouTube) nu poate da comenzi și nu poate fi gazd
   });
   assert.equal(strain, 'refuzat');
 });
+
+test('un mesaj trimis în multe bucăți mici nu poate depăși limita de 8 MB', async (t) => {
+  const net = await import('node:net');
+  const { url } = await server(t);
+  const port = Number(new URL(url).port);
+  const inchis = await new Promise((rez) => {
+    const s = net.connect(port, '127.0.0.1', () => {
+      s.write('GET /ws?rol=oaspete HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n');
+      const bucata = Buffer.alloc(1024 * 1024, 0x61);
+      const cadru = (op) => Buffer.concat([Buffer.from([op, 0x80 | 127]), (() => { const b = Buffer.alloc(8); b.writeBigUInt64BE(BigInt(bucata.length)); return b; })(), Buffer.alloc(4), bucata]);
+      s.write(cadru(0x01)); // început de mesaj, fără FIN
+      for (let i = 0; i < 12; i++) s.write(cadru(0x00)); // continuări, tot fără FIN: 13 MB
+    });
+    s.on('close', () => rez(true));
+    s.on('error', () => {});
+    setTimeout(() => { s.destroy(); rez(false); }, 4000);
+  });
+  assert.equal(inchis, true);
+});

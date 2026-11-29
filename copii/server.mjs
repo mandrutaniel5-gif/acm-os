@@ -72,6 +72,8 @@ function legaturaWs(req, socket, laMesaj, laInchidere) {
   socket.setNoDelay(true);
   let tampon = Buffer.alloc(0);
   let bucati = [];
+  let total = 0;
+  const LIMITA = 8 * 1024 * 1024;
   let inchis = false;
   const l = {
     trimite(text) { if (!inchis) socket.write(cadru(text)); },
@@ -86,7 +88,7 @@ function legaturaWs(req, socket, laMesaj, laInchidere) {
       let n = tampon[1] & 0x7f, p = 2;
       if (n === 126) { if (tampon.length < 4) return; n = tampon.readUInt16BE(2); p = 4; }
       else if (n === 127) { if (tampon.length < 10) return; n = Number(tampon.readBigUInt64BE(2)); p = 10; }
-      if (n > 8 * 1024 * 1024) { socket.destroy(); return; }
+      if (n > LIMITA || (op >= 8 && n > 125)) { socket.destroy(); return; }
       const masca = mascat ? tampon.subarray(p, p + 4) : null;
       if (mascat) p += 4;
       if (tampon.length < p + n) return;
@@ -96,8 +98,11 @@ function legaturaWs(req, socket, laMesaj, laInchidere) {
       if (op === 8) { l.inchide(); socket.destroy(); return; }
       if (op === 9) { socket.write(Buffer.concat([Buffer.from([0x8a, date.length]), date])); continue; }
       if (op === 1 || op === 0) {
+        if ((op === 0) !== (bucati.length > 0)) { socket.destroy(); return; } // continuare fără început, sau început nou în mijloc
+        total += date.length;
+        if (total > LIMITA) { socket.destroy(); return; }
         bucati.push(date);
-        if (fin) { const text = Buffer.concat(bucati).toString(); bucati = []; laMesaj(l, text); }
+        if (fin) { const text = Buffer.concat(bucati).toString(); bucati = []; total = 0; laMesaj(l, text); }
       }
     }
   });
@@ -243,7 +248,9 @@ export async function porneste({
   };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// pornit direct (node server.mjs), chiar și printr-o scurtătură (/opt/acm-os poate fi o legătură)
+const real = (f) => { try { return fs.realpathSync(f); } catch { return f; } };
+if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) {
   const port = Number(process.env.PORT) || 7070;
   porneste({ port }).then((s) => console.log(`ACM copii pe portul ${s.port}`));
 }

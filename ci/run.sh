@@ -11,8 +11,7 @@ cd "$(dirname "$0")/.."
 case "$tag" in
   test-copii*)
     mkdir -p out shots/copii
-    docker run --rm -v "$PWD:/w" debian:trixie bash /w/ci/copii-proba.sh
-    exit $?
+    if docker run --rm -v "$PWD:/w" debian:trixie bash /w/ci/copii-proba.sh; then exit 0; else exit 1; fi
     ;;
 esac
 

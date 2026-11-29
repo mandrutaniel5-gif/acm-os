@@ -33,6 +33,7 @@ runuser -u copii -- env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY=wayland-0 wlr-rand
 runuser -u copii -- env XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY=wayland-0 HOME=/home/copii \
   node --experimental-websocket "$src/ci/copii-proba.mjs" "$src/shots/copii"
 rc=$?
+echo "::notice::proba s-a terminat cu codul $rc"
 tail -n 30 /tmp/cage.log | sed 's/^/cage: /'
 tail -n 40 /home/copii/.cache/acm-copii-chromium.log 2>/dev/null | sed 's/^/chromium: /'
 tail -n 20 /home/copii/.cache/acm-copii-server.log 2>/dev/null | sed 's/^/server: /'
