@@ -3,9 +3,17 @@
 # schimbată fără a atinge fișierul de workflow.
 #   tag iso-*  : construiește ISO-ul, face capturi în VM și îl publică
 #   tag test-* : construiește ISO-ul și face capturi în VM (fără publicare)
+#   tag test-copii-* : doar proba ecranului de copil (Debian 13, cage + Chromium), capturi în shots/copii
 set -euo pipefail
 tag="${1:-manual}"
 cd "$(dirname "$0")/.."
+
+case "$tag" in
+  test-copii*)
+    mkdir -p out shots/copii
+    if docker run --rm -v "$PWD:/w" debian:trixie bash /w/ci/copii-proba.sh; then exit 0; else exit 1; fi
+    ;;
+esac
 
 set -o pipefail
 docker run --rm --privileged -v "$PWD:/w" debian:trixie bash /w/iso/build.sh 2>&1 | tee build.log

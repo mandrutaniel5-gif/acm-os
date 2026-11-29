@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joc</title>
+<link rel="stylesheet" href="/css/copii.css">
+</head>
+<body class="joc">
+<canvas id="ecran"></canvas>
+<button class="buton-acasa" id="acasa" aria-label="Acasă">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 23 L24 7 L42 23 L37 23 L37 41 L28 41 L28 30 L20 30 L20 41 L11 41 L11 23 Z" fill="#17324D"/></svg>
+</button>
+<script type="module">
+  import { gazda, acasa } from '/js/motor.js';
+  const j = new URLSearchParams(location.search).get('j');
+  acasa(() => { location.href = '/'; });
+  if (['masina', 'racheta', 'oras'].includes(j)) gazda(j, document.getElementById('ecran'));
+  else location.href = '/';
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[Unit]
+Description=ACM OS: instalează singur actualizările (o dată pe zi)
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=1d
+Persistent=true
+Unit=acm-actualizare.service
+
+[Install]
+WantedBy=timers.target

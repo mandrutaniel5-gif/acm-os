@@ -1,0 +1,12 @@
+# ACM OS: laptopul pornește direct în ecranul copilului (fără parolă).
+# Dacă ecranul copilului se închide, aici apare o intrare text pentru adult.
+[terminal]
+vt = 7
+
+[default_session]
+command = "agreety --cmd /bin/bash"
+user = "_greetd"
+
+[initial_session]
+command = "env WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1 XDG_SESSION_TYPE=wayland cage -s -- /opt/acm-os/system/bin/acm-copii-sesiune"
+user = "copii"

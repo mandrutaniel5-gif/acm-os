@@ -1,0 +1,28 @@
+{
+  "ExtensionInstallForcelist": ["gighmmpiobklfepjocnamgkkbiglidom;https://clients2.google.com/service/update2/crx"],
+  "HardwareAccelerationModeEnabled": false,
+  "AutoplayAllowed": true,
+  "BrowserSignin": 0,
+  "SyncDisabled": true,
+  "PasswordManagerEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "TranslateEnabled": false,
+  "SearchSuggestEnabled": false,
+  "IncognitoModeAvailability": 1,
+  "DownloadRestrictions": 3,
+  "PrintingEnabled": false,
+  "DefaultBrowserSettingEnabled": false,
+  "MetricsReportingEnabled": false,
+  "PromotionalTabsEnabled": false,
+  "BookmarkBarEnabled": false,
+  "DefaultNotificationsSetting": 2,
+  "DefaultGeolocationSetting": 2,
+  "URLBlocklist": ["*"],
+  "URLAllowlist": [
+    "127.0.0.1",
+    "youtube.com", "youtubekids.com", "youtube-nocookie.com", "youtu.be",
+    "ytimg.com", "googlevideo.com", "ggpht.com",
+    "google.com", "google.ro", "gstatic.com", "googleapis.com", "googleusercontent.com", "googletagmanager.com"
+  ]
+}

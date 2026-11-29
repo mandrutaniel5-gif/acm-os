@@ -1,0 +1,28 @@
+#!/bin/sh
+# Ecranul copilului: rulează în cage (un singur program pe tot ecranul), ca utilizatorul „copii”.
+# Pornește serverul local (pagini + jocuri + legătura cu al doilea jucător), apoi Chromium pe tot ecranul.
+# Dacă oricare se închide, pornește din nou. Pentru adult: Ctrl+Alt+F2 = terminal.
+D=/opt/acm-os/copii
+DATE="$HOME/.config/acm-copii"
+mkdir -p "$DATE" "$HOME/.cache"
+
+( while :; do node "$D/server.mjs" >>"$HOME/.cache/acm-copii-server.log" 2>&1; sleep 1; done ) &
+for _ in $(seq 50); do curl -fs -o /dev/null http://127.0.0.1:7070/ && break; sleep 0.2; done
+
+while :; do
+  pref="$DATE/chromium/Default/Preferences"
+  # după o oprire bruscă, fără bula „Restaurezi paginile?”
+  [ -f "$pref" ] && sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' "$pref"
+  rm -f "$DATE/chromium/SingletonLock"
+  chromium \
+    --kiosk --ozone-platform=wayland \
+    --disable-gpu --disable-gpu-compositing \
+    --user-data-dir="$DATE/chromium" \
+    --load-extension="$D/extensie" \
+    --no-first-run --noerrdialogs --disable-session-crashed-bubble --disable-infobars \
+    --password-store=basic --autoplay-policy=no-user-gesture-required \
+    --overscroll-history-navigation=0 --disable-pinch \
+    --disable-features=Translate,MediaRouter,HardwareMediaKeyHandling ${ACM_CHROMIUM_EXTRA:-} \
+    http://127.0.0.1:7070/ >>"$HOME/.cache/acm-copii-chromium.log" 2>&1
+  sleep 1
+done
