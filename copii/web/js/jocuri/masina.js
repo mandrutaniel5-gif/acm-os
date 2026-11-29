@@ -2,10 +2,13 @@
 // Nimeni nu pierde: dacă te nimerește, mașina se murdărește și merge mai departe.
 import { aleator, hash } from '../aleator.js';
 import { MODELE, CULOARE_DOI, deseneazaMasina } from '../masini.js';
+import { deseneazaVitezometru } from '../vitezometru.js';
 
 export const BENZI = 3;
 const LAT_BANDA = 210;
-const VITEZA = 720, TURBO = 1250;
+const VITEZA = 720;
+// viteza nu are plafon; drumul curge totuși cât să poți vedea ce vine
+const curge = (v) => (v <= VITEZA ? v : VITEZA + 1900 * (1 - Math.exp(-(v - VITEZA) / 2500)));
 const ZBOR = 1.15; // cât stă cacatul în aer (secunde)
 const xBanda = (b) => (b - (BENZI - 1) / 2) * LAT_BANDA;
 
@@ -49,11 +52,12 @@ export function pas(s, dt, taste) {
     }
     p.ultim = cheie;
     p.x += (xBanda(p.banda) - p.x) * Math.min(1, dt * 12);
-    const tinta = (k.sus ? TURBO : VITEZA) * (1 + p.model * 0.04);
+    const baza = VITEZA * (1 + p.model * 0.04);
     if (k.sus && !p.turbo) s.ev.push('turbo');
     p.turbo = k.sus ? 1 : 0;
-    p.viteza += (tinta - p.viteza) * Math.min(1, dt * 3);
-    p.d += p.viteza * dt;
+    if (k.sus) p.viteza += (300 + Math.sqrt(p.viteza) * 12) * dt;      // cât ții apăsat, tot mai repede
+    else p.viteza += (baza - p.viteza) * Math.min(1, dt * 1.2);
+    p.d += curge(p.viteza) * dt;
     if (i > 0) p.d = Math.max(cam.d - 260, Math.min(cam.d + 380, p.d));
     p.murdar = Math.max(0, p.murdar - dt * 0.35);
     p.banner = Math.max(0, p.banner - dt);
@@ -75,7 +79,7 @@ export function pas(s, dt, taste) {
       m.aruncat = true; m.brat = 0.5;
       const tinta = s.p[Math.floor(aleator(s) * s.p.length)];
       const banda = aleator(s) < 0.7 ? tinta.banda : Math.floor(aleator(s) * BENZI);
-      s.obiecte.push({ tip: 'zbor', d0: m.d, x0: m.parte * (LAT_BANDA * 1.5 + 120), d: tinta.d + tinta.viteza * ZBOR, banda, t: 0 });
+      s.obiecte.push({ tip: 'zbor', d0: m.d, x0: m.parte * (LAT_BANDA * 1.5 + 120), d: tinta.d + curge(tinta.viteza) * ZBOR, banda, t: 0 });
       s.ev.push('arunca');
     }
   }
@@ -243,6 +247,7 @@ export function deseneaza(ctx, s, W, H, eu = 0) {
     const x0 = W - 10 * 46 - 30;
     ctx.fillStyle = 'rgba(20,22,26,0.45)'; ctx.beginPath(); ctx.roundRect(x0 - 16, 18, 10 * 46 + 22, 62, 31); ctx.fill();
     for (let i = 0; i < 10; i++) stea(ctx, x0 + 16 + i * 46, 49, 18, i < n ? '#FFC21A' : 'rgba(255,255,255,0.25)');
+    deseneazaVitezometru(ctx, 130, H - 130, eu_.viteza, s.t);
     if (eu_.banner > 0) bannerMasinaNoua(ctx, W, H, eu_.model, eu_.banner, s.t, eu === 1 ? CULOARE_DOI : undefined);
   }
 }

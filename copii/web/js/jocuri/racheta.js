@@ -1,53 +1,43 @@
 // Racheta: ține săgeata sus și prinde tot mai multă viteză; cerul trece din albastru în spațiu,
-// pe lângă Lună și planete. Săgeata jos (sau orice lovitură) = o explozie mare, apoi o rachetă nouă.
+// pe lângă Lună și planete. Viteza nu are plafon. Racheta nu explodează niciodată: explodează ce lovește,
+// și fiecare lovitură o împinge și mai tare.
 import { aleator, hash } from '../aleator.js';
+import { deseneazaVitezometru } from '../vitezometru.js';
 
 const PRAGURI = [0, 4000, 20000, 60000, 150000, 400000, 900000];
 const CERURI = ['#7EC8F2', '#5AA9E6', '#2F6DB5', '#121A3A', '#0C1030', '#160B33', '#1A0628'];
-const MAX = 40000, CROAZIERA = 150, LIM_X = 540, TIMP_BUM = 1.2;
+const CROAZIERA = 150, LIM_X = 540, TIMP_BUM = 0.9;
 
 export function etapa(alt) {
   let e = 0;
   for (let i = 0; i < PRAGURI.length; i++) if (alt >= PRAGURI[i]) e = i;
   return e;
 }
-const vizual = (v) => (v < 60 ? v : 300 + Math.sqrt(v) * 13);
+// cât de repede curg lucrurile pe ecran: crește cu viteza, dar rămâne ceva ce poți urmări cu ochii
+const vizual = (v) => (v < 60 ? v : 300 + 2700 * (1 - Math.exp(-v / 8000)));
 
 export function creeaza(samanta = 1) {
   return { joc: 'racheta', samanta, sem: samanta, t: 0, p: [], ev: [] };
 }
 
-const racheta = (i) => ({ x: i === 0 ? -120 : 120, alt: 0, vx: 0, viteza: 0, pornit: false, bum: 0, scut: 0, jos: false, etapa: 0, nrBum: 0, bx: 0, obs: [], urm: 1.2, max: 0 });
+const racheta = (i) => ({ x: i === 0 ? -120 : 120, alt: 0, vx: 0, viteza: 0, pornit: false, etapa: 0, nrBum: 0, obs: [], urm: 1.2, max: 0 });
 
 export function jucatori(s, n) {
   while (s.p.length < n) { const r = racheta(s.p.length); if (s.p[0]) { r.alt = s.p[0].alt; r.pornit = s.p[0].pornit; r.etapa = s.p[0].etapa; } s.p.push(r); }
   s.p.length = n;
 }
 
-function explodeaza(s, p) {
-  p.bum = TIMP_BUM; p.nrBum++; p.bx = p.x; p.viteza = Math.min(p.viteza, 600); p.vx = 0;
-  s.ev.push('bum');
-}
-
 export function pas(s, dt, taste) {
   s.t += dt;
   s.p.forEach((p, i) => {
     const k = taste[i] || {};
-    if (p.bum > 0) {
-      p.bum -= dt;
-      if (p.bum <= 0) { p.bum = 0; p.scut = 1.5; p.viteza = 300; p.x = p.bx; s.ev.push('apare'); }
-    } else {
-      if (k.sus) {
-        if (!p.pornit) { p.pornit = true; s.ev.push('lansare'); }
-        p.viteza = Math.min(MAX, p.viteza + (200 + p.viteza * 0.5) * dt);
-      } else if (p.pornit) p.viteza += (CROAZIERA - p.viteza) * Math.min(1, dt * 0.6);
-      const tx = k.st ? -700 : k.dr ? 700 : 0;
-      p.vx += (tx - p.vx) * Math.min(1, dt * 5);
-      p.x = Math.max(-LIM_X, Math.min(LIM_X, p.x + p.vx * dt));
-      if (k.jos && !p.jos) explodeaza(s, p);
-    }
-    p.jos = !!k.jos;
-    p.scut = Math.max(0, p.scut - dt);
+    if (k.sus) {
+      if (!p.pornit) { p.pornit = true; s.ev.push('lansare'); }
+      p.viteza += (300 + Math.sqrt(p.viteza) * 25) * dt;   // fără plafon
+    } else if (p.pornit) p.viteza += (CROAZIERA - p.viteza) * Math.min(1, dt * 0.6);
+    const tx = k.st ? -700 : k.dr ? 700 : 0;
+    p.vx += (tx - p.vx) * Math.min(1, dt * 5);
+    p.x = Math.max(-LIM_X, Math.min(LIM_X, p.x + p.vx * dt));
     p.alt += p.viteza * dt;
     p.max = Math.max(p.max, p.viteza);
     const e = etapa(p.alt);
@@ -61,11 +51,12 @@ export function pas(s, dt, taste) {
       p.urm = 0.55 + aleator(s) * 0.7;
     }
     for (const o of p.obs) {
-      o.y -= v * dt; o.rot += dt;
+      o.y -= v * dt * (o.bum > 0 ? 0.25 : 1); o.rot += dt;
       if (o.bum > 0) { o.bum -= dt; continue; }
-      if (p.bum === 0 && p.scut === 0 && Math.hypot(o.x - p.x, o.y) < o.r + 30) {
-        o.bum = 0.6;
-        if (o.tip === 'balon') { s.ev.push('poc'); } else explodeaza(s, p);
+      if (Math.hypot(o.x - p.x, o.y) < o.r + 30) {
+        o.bum = TIMP_BUM; o.nr = ++p.nrBum;
+        p.viteza = p.viteza * 1.08 + 200;          // fiecare lovitură o împinge înainte
+        s.ev.push(o.tip === 'balon' ? 'poc' : 'bum');
       }
     }
     p.obs = p.obs.filter((o) => o.y > -700 && !(o.bum < 0));
@@ -118,31 +109,29 @@ function deseneazaRacheta(ctx, x, y, inclin, putere, t, doi) {
   ctx.restore();
 }
 
-function explozie(ctx, x, y, p, t) {
-  const f = 1 - p.bum / TIMP_BUM;           // 0 → 1
-  // inelul de șoc
-  ctx.strokeStyle = `rgba(255,255,255,${0.8 * (1 - f)})`; ctx.lineWidth = 14 * (1 - f) + 2;
-  ctx.beginPath(); ctx.arc(x, y, 40 + f * 420, 0, 7); ctx.stroke();
-  // mingea de foc
+function explozie(ctx, x, y, rest, nr, marime = 1) {
+  const f = 1 - rest / TIMP_BUM;           // 0 → 1
+  ctx.strokeStyle = `rgba(255,255,255,${0.8 * (1 - f)})`; ctx.lineWidth = 12 * (1 - f) + 2;
+  ctx.beginPath(); ctx.arc(x, y, (30 + f * 300) * marime, 0, 7); ctx.stroke();
   for (const [c, k] of [['#FF4D1A', 1], ['#FF9A1A', 0.72], ['#FFE680', 0.42]]) {
     ctx.fillStyle = c; ctx.globalAlpha = Math.max(0, 1 - f * 1.1);
-    ctx.beginPath(); ctx.arc(x, y, (60 + f * 190) * k, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, (45 + f * 150) * k * marime, 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  // bucăți care zboară
-  for (let i = 0; i < 26; i++) {
-    const a = hash(i, p.nrBum) * Math.PI * 2, v = 200 + hash(i + 50, p.nrBum) * 600;
-    const d = v * f * TIMP_BUM, r = 6 + hash(i + 99, p.nrBum) * 12;
-    ctx.fillStyle = i % 3 === 0 ? '#F2F2EE' : i % 3 === 1 ? '#FFB31A' : '#E63B2E';
+  for (let i = 0; i < 22; i++) {
+    const a = hash(i, nr) * Math.PI * 2, v = 200 + hash(i + 50, nr) * 500;
+    const d = v * f * TIMP_BUM * marime, r = 6 + hash(i + 99, nr) * 11;
+    ctx.fillStyle = i % 3 === 0 ? '#F2F2EE' : i % 3 === 1 ? '#FFB31A' : '#7D6E63';
     ctx.globalAlpha = Math.max(0, 1 - f);
-    ctx.fillRect(x + Math.cos(a) * d - r / 2, y + Math.sin(a) * d - r / 2 + f * f * 120, r, r);
+    ctx.fillRect(x + Math.cos(a) * d - r / 2, y + Math.sin(a) * d - r / 2, r, r);
   }
   ctx.globalAlpha = 1;
 }
 
 function obstacol(ctx, o, x, y, t) {
+  if (o.bum > 0 && o.tip !== 'balon') { explozie(ctx, x, y, o.bum, o.nr || 1, o.r / 45); return; }
   if (o.bum > 0) {
-    const f = 1 - o.bum / 0.6;
+    const f = 1 - o.bum / TIMP_BUM;
     ctx.globalAlpha = 1 - f;
     ctx.fillStyle = o.tip === 'balon' ? ['#E63B2E', '#FFC21A', '#2FA84F', '#2D6BE0', '#8A4FE0'][o.c] : '#FF9A1A';
     for (let i = 0; i < 10; i++) { const a = (i / 10) * 7; ctx.fillRect(x + Math.cos(a) * f * 110 - 6, y + Math.sin(a) * f * 110 - 6, 12, 12); }
@@ -242,7 +231,8 @@ export function deseneaza(ctx, s, W, H, eu = 0) {
   if (!p) return;
   const cx = W / 2, yR = H * 0.62;
   // scuturătura de la explozie
-  const sc = p.bum > 0 ? (p.bum / TIMP_BUM) * 22 : 0;
+  const ultima = p.obs.reduce((m, o) => (o.tip !== 'balon' && o.bum > m ? o.bum : m), 0);
+  const sc = ultima > 0.5 ? (ultima - 0.5) * 30 : 0;
   ctx.save();
   if (sc) ctx.translate(Math.sin(s.t * 70) * sc, Math.cos(s.t * 53) * sc);
   fundal(ctx, p, W, H, s.t);
@@ -264,25 +254,12 @@ export function deseneaza(ctx, s, W, H, eu = 0) {
   s.p.forEach((q, i) => {
     if (i === eu) return;
     const dy = Math.max(-320, Math.min(320, (q.alt - p.alt) * 0.05));
-    if (q.bum > 0) explozie(ctx, cx + q.bx, yR - dy, q, s.t);
-    else deseneazaRacheta(ctx, cx + q.x, yR - dy, q.vx / 2000, Math.min(1, vizual(q.viteza) / 2500), s.t, i === 1);
+    deseneazaRacheta(ctx, cx + q.x, yR - dy, q.vx / 2000, Math.min(1, vizual(q.viteza) / 2500), s.t, i === 1);
   });
-  if (p.bum > 0) explozie(ctx, cx + p.bx, yR, p, s.t);
-  else {
-    if (p.scut > 0 && Math.floor(s.t * 10) % 2) ctx.globalAlpha = 0.45;
-    deseneazaRacheta(ctx, cx + p.x, yR, p.vx / 2000, p.pornit ? Math.min(1, v / 2500) : 0, s.t, eu === 1);
-    ctx.globalAlpha = 1;
-  }
+  deseneazaRacheta(ctx, cx + p.x, yR, p.vx / 2000, p.pornit ? Math.min(1, v / 2500) : 0, s.t, eu === 1);
   ctx.restore();
 
-  // vitezometrul: un arc mare care se umple, verde → galben → roșu
-  const f = Math.min(1, Math.log10(1 + p.viteza) / Math.log10(1 + MAX));
-  const gx = 120, gy = H - 110, r = 78;
-  ctx.lineWidth = 26; ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.arc(gx, gy, r, Math.PI * 0.8, Math.PI * 2.2); ctx.stroke();
-  ctx.strokeStyle = f < 0.5 ? '#2FA84F' : f < 0.8 ? '#FFC21A' : '#E63B2E';
-  ctx.beginPath(); ctx.arc(gx, gy, r, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * Math.max(0.02, f))); ctx.stroke();
-  ctx.fillStyle = '#FFB31A'; ctx.beginPath(); ctx.moveTo(gx - 16, gy + 22); ctx.quadraticCurveTo(gx - 22, gy - 10, gx, gy - 34); ctx.quadraticCurveTo(gx + 22, gy - 10, gx + 16, gy + 22); ctx.fill();
+  deseneazaVitezometru(ctx, 130, H - 130, p.viteza, s.t);
 
   // drumul parcurs: cer, nori, spațiu, Lună, planete — se aprind pe rând
   const iconite = PRAGURI.length;

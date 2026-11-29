@@ -53,15 +53,26 @@ test('mașina: o apăsare pe săgeată = o bandă, apoi rămâne pe margine', ()
   assert.equal(s.p[0].banda, masina.BENZI - 1);
 });
 
-test('mașina: turbo o face mai rapidă, iar fără turbo revine la viteza ei', () => {
+test('mașina: ținând săgeata sus, viteza crește fără plafon; fără ea, revine', () => {
   const s = masina.creeaza(1);
   masina.jucatori(s, 1);
   ruleaza(masina, s, 2, [NIMIC]);
   const normal = s.p[0].viteza;
-  ruleaza(masina, s, 2, [apasat('sus')]);
-  assert.ok(s.p[0].viteza > normal * 1.4);
-  ruleaza(masina, s, 4, [NIMIC]);
-  assert.ok(Math.abs(s.p[0].viteza - normal) < 5);
+  const v = [];
+  for (let k = 0; k < 6; k++) { ruleaza(masina, s, 20, [apasat('sus')]); v.push(s.p[0].viteza); }
+  assert.ok(v.every((x, i) => i === 0 || x > v[i - 1]), v.join(' '));
+  assert.ok(v.at(-1) > 50000 && Number.isFinite(v.at(-1)), String(v.at(-1)));
+  ruleaza(masina, s, 15, [NIMIC]);
+  assert.ok(s.p[0].viteza < normal * (1 + s.p[0].model * 0.04) + 20, `${s.p[0].viteza}`); // înapoi la viteza mașinii (modelele noi sunt puțin mai rapide)
+});
+
+test('mașina: oricât de repede merge, drumul curge cât să se vadă cacatul și stelele', () => {
+  const s = masina.creeaza(2);
+  masina.jucatori(s, 1);
+  s.p[0].viteza = 1e9;
+  const d0 = s.p[0].d;
+  ruleaza(masina, s, 1, [apasat('sus')]);
+  assert.ok(s.p[0].d - d0 < 3000);
 });
 
 test('mașina: cacatul o murdărește cu „pleosc”, dar mașina merge mai departe', () => {
@@ -81,25 +92,30 @@ test('mașina: la fiecare 10 stele primește o mașină nouă', () => {
   assert.ok(s.ev.includes('nou'));
 });
 
-test('racheta: ținând săgeata sus prinde tot mai multă viteză', () => {
+test('racheta: ținând săgeata sus prinde tot mai multă viteză, fără plafon', () => {
   const s = racheta.creeaza(1);
   racheta.jucatori(s, 1);
-  s.obstacole = []; s.fara = true; // fără asteroizi în test
+  s.fara = true; // fără obstacole în test
   const v = [];
-  for (let k = 0; k < 4; k++) { ruleaza(racheta, s, 1, [apasat('sus')]); v.push(s.p[0].viteza); }
-  assert.ok(v[0] < v[1] && v[1] < v[2] && v[2] < v[3], v.join(' '));
+  for (let k = 0; k < 8; k++) { ruleaza(racheta, s, 15, [apasat('sus')]); v.push(s.p[0].viteza); }
+  assert.ok(v.every((x, i) => i === 0 || x > v[i - 1]), v.join(' '));
+  assert.ok(v.at(-1) > 100000 && Number.isFinite(v.at(-1)) && Number.isFinite(s.p[0].alt));
 });
 
-test('racheta: săgeata jos o face să explodeze, apoi apare o rachetă nouă', () => {
+test('racheta: ce lovește explodează, iar racheta merge mai departe și mai repede', () => {
   const s = racheta.creeaza(1);
   racheta.jucatori(s, 1);
   s.fara = true;
-  ruleaza(racheta, s, 2, [apasat('sus')]);
-  const ev = ruleaza(racheta, s, 0.1, [apasat('jos')]);
+  ruleaza(racheta, s, 3, [apasat('sus')]);
+  const p = s.p[0], v0 = p.viteza;
+  p.obs.push({ tip: 'asteroid', x: p.x, y: 0, r: 40, c: 0, rot: 0, bum: 0 });
+  const ev = ruleaza(racheta, s, 0.1, [apasat('sus')]);
   assert.ok(ev.includes('bum'));
-  assert.ok(s.p[0].bum > 0);
-  ruleaza(racheta, s, 2, [NIMIC]);
-  assert.equal(s.p[0].bum, 0);
+  assert.ok(p.obs[0].bum > 0, 'asteroidul explodează');
+  assert.ok(p.viteza > v0);
+  assert.equal(p.bum, undefined, 'racheta nu explodează');
+  ruleaza(racheta, s, 0.1, [apasat('jos')]);
+  assert.ok(p.viteza > v0, 'săgeata jos nu o mai aruncă în aer');
 });
 
 test('racheta: cerul se schimbă pe măsură ce urcă', () => {

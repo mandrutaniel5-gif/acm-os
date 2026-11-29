@@ -5,8 +5,8 @@ import { sunet, motorLa } from './sunet.js';
 const LATIME = 1280; // toate jocurile desenează ca pe un ecran lat de 1280
 
 const VITEZA_MOTOR = {
-  masina: (p) => p.viteza / 1350,
-  racheta: (p) => (p.pornit && !p.bum ? Math.log10(1 + p.viteza) / 4.6 : 0),
+  masina: (p) => Math.log10(p.viteza / 100) / 2.2,
+  racheta: (p) => (p.pornit ? Math.log10(1 + p.viteza) / 4.6 : 0),
   oras: (p) => p.v / 1100,
 };
 
