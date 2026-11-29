@@ -361,6 +361,7 @@ export function deseneaza(ctx, s, W, H, eu = 0) {
   }
   // garajul: mașinile deblocate, cea folosită e mare
   const xg = 120;
+  ctx.fillStyle = 'rgba(20,22,26,0.55)'; ctx.beginPath(); ctx.roundRect(xg - 50, H - 118, p.deblocate * 74 + 26, 96, 30); ctx.fill();
   for (let i = 0; i < p.deblocate; i++) {
     ctx.save(); ctx.translate(xg + i * 74, H - 70); ctx.rotate(-Math.PI / 2);
     ctx.globalAlpha = i === p.model ? 1 : 0.5;

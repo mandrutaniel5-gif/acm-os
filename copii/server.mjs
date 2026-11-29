@@ -63,7 +63,7 @@ function cadru(text) {
   return Buffer.concat([cap, date]);
 }
 
-function legaturaWs(req, socket, laMesaj, laInchidere) {
+function legaturaWs(req, socket, cap, laMesaj, laInchidere) {
   const cheie = req.headers['sec-websocket-key'];
   if (!cheie) { socket.destroy(); return null; }
   const acc = crypto.createHash('sha1').update(cheie + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
@@ -80,7 +80,7 @@ function legaturaWs(req, socket, laMesaj, laInchidere) {
     inchide() { if (!inchis) { inchis = true; try { socket.end(Buffer.from([0x88, 0])); } catch { /* deja închis */ } } },
   };
   const gata = () => { if (!inchis) inchis = true; laInchidere(l); };
-  socket.on('data', (d) => {
+  const primeste = (d) => {
     tampon = Buffer.concat([tampon, d]);
     for (;;) {
       if (tampon.length < 2) return;
@@ -100,12 +100,14 @@ function legaturaWs(req, socket, laMesaj, laInchidere) {
       if (op === 1 || op === 0) {
         if ((op === 0) !== (bucati.length > 0)) { socket.destroy(); return; } // continuare fără început, sau început nou în mijloc
         total += date.length;
-        if (total > LIMITA) { socket.destroy(); return; }
+        if (total > LIMITA || bucati.length >= 256) { socket.destroy(); return; }
         bucati.push(date);
         if (fin) { const text = Buffer.concat(bucati).toString(); bucati = []; total = 0; laMesaj(l, text); }
       }
     }
-  });
+  };
+  socket.on('data', primeste);
+  if (cap?.length) setImmediate(() => primeste(cap)); // octeții veniți odată cu cererea de deschidere
   socket.on('close', gata);
   socket.on('error', () => socket.destroy());
   return l;
@@ -215,12 +217,12 @@ export async function porneste({
 
   const socluri = new Set();
   srv.on('connection', (s) => { socluri.add(s); s.on('close', () => socluri.delete(s)); });
-  srv.on('upgrade', (req, socket) => {
+  srv.on('upgrade', (req, socket, cap) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname !== '/ws' || !originePermisa(req.headers.origin, req.headers.host)) { socket.destroy(); return; }
     // gazda e doar MacBook-ul însuși; de pe Wi-Fi poți intra doar ca al doilea jucător
     const rol = u.searchParams.get('rol') === 'gazda' && permisApi(req.socket.remoteAddress) ? 'gazda' : 'oaspete';
-    const l = legaturaWs(req, socket, (eu, text) => {
+    const l = legaturaWs(req, socket, cap, (eu, text) => {
       if (rol === 'gazda') {
         try { const m = JSON.parse(text); if (m.tip === 'joc') jocCurent = text; } catch { return; }
         for (const o of oaspeti) o.trimite(text);

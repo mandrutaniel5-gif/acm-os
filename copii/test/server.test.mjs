@@ -178,3 +178,20 @@ test('un mesaj trimis în multe bucăți mici nu poate depăși limita de 8 MB',
   });
   assert.equal(inchis, true);
 });
+
+test('mii de bucăți goale dintr-un mesaj nu țin legătura deschisă', async (t) => {
+  const net = await import('node:net');
+  const { url } = await server(t);
+  const inchis = await new Promise((rez) => {
+    const s = net.connect(Number(new URL(url).port), '127.0.0.1', () => {
+      s.write('GET /ws?rol=oaspete HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n');
+      const gol = (op) => Buffer.from([op, 0x80, 0, 0, 0, 0]);
+      s.write(Buffer.concat([gol(0x01), ...Array.from({ length: 3000 }, () => gol(0x00))]));
+    });
+    s.resume(); // fără citire, socketul nu anunță închiderea
+    s.on('close', () => rez(true));
+    s.on('error', () => {});
+    setTimeout(() => { s.destroy(); rez(false); }, 3000);
+  });
+  assert.equal(inchis, true);
+});

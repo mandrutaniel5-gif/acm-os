@@ -64,7 +64,7 @@ nota((await evalua(H264)) === true, 'H.264 merge în Chromium');
 await merge('https://www.youtube.com/', 12000); captura('09-youtube');
 const tinte = (await cdp('Target.getTargets')).result?.targetInfos || [];
 nota(tinte.some((t) => t.url.includes('gighmmpiobklfepjocnamgkkbiglidom')), 'AdBlock e instalat');
-nota(tinte.some((t) => /chrome-extension:\/\/[a-p]{32}\/fundal\.js/.test(t.url)), 'extensia ACM Acasă e încărcată');
+nota(!!(await evalua('!!document.getElementById("acm-acasa")')), 'butonul Acasă apare și pe YouTube obișnuit');
 
 await merge('https://example.com/', 5000);
 nota(String(await evalua('location.href')).startsWith('http://127.0.0.1:7070/'), 'un site oarecare e blocat și te întoarce acasă');
