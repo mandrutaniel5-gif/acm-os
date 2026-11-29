@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pentru părinte</title>
+<link rel="stylesheet" href="/css/copii.css">
+</head>
+<body class="parinte">
+<main>
+  <h1>Pentru părinte</h1>
+  <p class="sub">Aici ajungi cu Ctrl + Alt + P de pe ecranul principal. <span id="versiune"></span></p>
+
+  <section>
+    <h2>Wi-Fi</h2>
+    <ul id="retele"><li class="mesaj">Caut rețelele…</li></ul>
+    <form id="formWifi" hidden>
+      <div class="rand"><label for="parola">Parola pentru <b id="numeRetea"></b></label>
+        <input id="parola" type="password" autocomplete="off"></div>
+      <div class="rand"><button class="principal" type="submit">Conectează</button><button type="button" id="anuleaza">Renunță</button></div>
+    </form>
+    <p class="mesaj" id="mesajWifi"></p>
+    <div class="rand"><button id="cauta">Caută din nou</button></div>
+  </section>
+
+  <section>
+    <h2>Sunet și lumină</h2>
+    <div class="rand"><label for="volum">Volum</label><input id="volum" type="range" min="0" max="100" step="5"></div>
+    <div class="rand"><label for="lumina">Luminozitate</label><input id="lumina" type="range" min="5" max="100" step="5" value="70"></div>
+  </section>
+
+  <section>
+    <h2>Desene</h2>
+    <p class="mesaj">YouTube Kids arată doar filme pentru copii. YouTube obișnuit arată orice.</p>
+    <div class="rand"><button data-yt="kids">YouTube Kids</button><button data-yt="normal">YouTube obișnuit</button></div>
+  </section>
+
+  <section>
+    <h2>Joacă și tu cu el</h2>
+    <p>Pe laptopul tău, conectat la același Wi-Fi, deschide în browser:</p>
+    <p class="rand"><code>http://macbook-copii.local:7070/doi</code></p>
+    <p class="mesaj" id="adrese"></p>
+  </section>
+
+  <section>
+    <h2>Sistem</h2>
+    <div class="rand"><button id="actualizeaza">Caută actualizări acum</button><span class="mesaj" id="mesajAct"></span></div>
+    <div class="rand"><button class="pericol" id="repornire">Repornește</button><button class="pericol" id="oprire">Oprește laptopul</button></div>
+  </section>
+
+  <div class="rand"><button class="principal" id="inapoi">Înapoi la ecranul copilului</button></div>
+</main>
+<script type="module" src="/js/parinte.js"></script>
+</body>
+</html>

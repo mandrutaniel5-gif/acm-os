@@ -1,0 +1,22 @@
+name: ACM OS - ecranul copilului
+# Pornește ecranul copilului pe Debian 13 (cage + Chromium fără placă video), îl folosește din
+# tastatură, face capturi și verifică AdBlock, butonul Acasă și blocarea site-urilor.
+on:
+  push:
+    branches: ['copii-*']
+  workflow_dispatch:
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Proba ecranului de copil
+        run: bash ci/copii-proba.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ecranul-copilului
+          path: shots/copii/
+          retention-days: 14

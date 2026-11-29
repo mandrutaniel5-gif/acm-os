@@ -1,0 +1,7 @@
+#acm-acasa {
+  position: fixed !important; left: 18px !important; top: 18px !important; z-index: 2147483647 !important;
+  width: 84px !important; height: 84px !important; border-radius: 50% !important; border: 0 !important; padding: 0 !important;
+  background: rgba(255, 255, 255, 0.94) !important; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25) !important;
+  display: grid !important; place-items: center !important; cursor: pointer !important;
+}
+#acm-acasa svg { width: 50px !important; height: 50px !important; }

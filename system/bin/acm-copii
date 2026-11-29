@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Ecranul copilului, pornit sau oprit la pornirea laptopului.
+#   sudo acm-copii pornit   -> la pornire intră direct în ecranul copilului (implicit din ACM OS 1.0)
+#   sudo acm-copii oprit    -> la pornire intră în desktopul obișnuit (KDE), ca înainte
+#   acm-copii stare
+set -uo pipefail
+source "$(dirname "$(readlink -f "$0")")/../lib/acm-common.sh"
+STARE="$ACM_STATE/ecran-copil"
+
+# display-manager.service arată spre programul care deschide ecranul la pornire
+dm() {
+  local unit
+  unit="$(systemctl show -P FragmentPath "$1.service" 2>/dev/null)"
+  [ -n "$unit" ] && [ -f "$unit" ] || { warn "nu găsesc $1.service"; return 1; }
+  systemctl disable -q sddm.service greetd.service 2>/dev/null || true
+  systemctl enable -q --force "$1.service" 2>/dev/null || true
+  ln -sf "$unit" /etc/systemd/system/display-manager.service
+  systemctl set-default -q graphical.target
+  systemctl daemon-reload
+}
+
+case "${1:-stare}" in
+  pornit)
+    need_root
+    command -v cage >/dev/null && command -v chromium >/dev/null || { warn "Lipsesc cage sau chromium: rulează sudo acm-apply"; exit 1; }
+    dm greetd && echo pornit > "$STARE" && ok "La următoarea pornire: ecranul copilului." ;;
+  oprit)
+    need_root
+    dm sddm && echo oprit > "$STARE" && ok "La următoarea pornire: desktopul obișnuit." ;;
+  stare)
+    if [ "$(readlink -f /etc/systemd/system/display-manager.service)" = "$(readlink -f "$(systemctl show -P FragmentPath greetd.service 2>/dev/null)")" ]; then
+      echo "ecranul copilului e pornit"; else echo "ecranul copilului e oprit (desktop obișnuit)"; fi ;;
+  *) echo "folosire: acm-copii [pornit|oprit|stare]"; exit 2 ;;
+esac

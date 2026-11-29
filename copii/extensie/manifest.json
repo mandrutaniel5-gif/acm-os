@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "ACM Acasă",
+  "version": "1.0.0",
+  "description": "Butonul care te duce înapoi la ecranul copilului și filme mai ușoare pentru MacBook.",
+  "host_permissions": [
+    "http://127.0.0.1:7070/*"
+  ],
+  "background": {
+    "service_worker": "fundal.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://*.youtubekids.com/*"
+      ],
+      "js": [
+        "h264.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://*.youtubekids.com/*",
+        "*://accounts.google.com/*",
+        "*://*.google.com/*",
+        "*://*.google.ro/*"
+      ],
+      "js": [
+        "acasa.js"
+      ],
+      "css": [
+        "acasa.css"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "permissions": [
+    "tabs",
+    "webNavigation"
+  ]
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joacă cu el</title>
+<link rel="stylesheet" href="/css/copii.css">
+</head>
+<body class="joc">
+<canvas id="ecran"></canvas>
+<div class="doi-bec rau" id="bec">Mă conectez la MacBook…</div>
+<div class="doi-stare" id="stare">
+  <div>
+    <h1 id="titlu">Mă conectez la MacBook…</h1>
+    <p id="text">Laptopul tău și MacBook-ul trebuie să fie pe același Wi-Fi.</p>
+  </div>
+</div>
+<script type="module">
+  import { oaspete } from '/js/motor.js';
+  const NUME = { masina: 'Mașina rapidă', racheta: 'Racheta', oras: 'Orașul' };
+  const $ = (id) => document.getElementById(id);
+  oaspete($('ecran'), (stare, joc) => {
+    $('bec').classList.toggle('rau', stare === 'deconectat');
+    if (stare === 'joaca') {
+      $('stare').hidden = true;
+      $('bec').textContent = `Ești în ${NUME[joc]} · săgețile tale mișcă mașina albastră`;
+      if (joc === 'racheta') $('bec').textContent = `Ești în Racheta · sus = viteză, jos = bum`;
+      return;
+    }
+    $('stare').hidden = false;
+    if (stare === 'deconectat') {
+      $('bec').textContent = 'Fără legătură';
+      $('titlu').textContent = 'Nu găsesc MacBook-ul';
+      $('text').textContent = 'Verifică să fie pornit și pe același Wi-Fi cu tine. Încerc din nou singur.';
+    } else {
+      $('bec').textContent = 'Conectat la MacBook';
+      $('titlu').textContent = 'Ești conectat';
+      $('text').textContent = 'Când deschide un joc, intri și tu automat. Joci cu săgețile de pe laptopul tău.';
+    }
+  });
+</script>
+</body>
+</html>

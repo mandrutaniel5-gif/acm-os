@@ -1,0 +1,86 @@
+:root {
+  --fundal: #D7ECF8;
+  --text: #17324D;
+  --rosu: #E63B2E;
+  --verde: #2FA84F;
+  --albastru: #22306B;
+  --portocaliu: #F27A1A;
+  --alb: #FFFFFF;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--fundal); color: var(--text);
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  user-select: none; cursor: default;
+}
+
+/* ---------- ecranul principal ---------- */
+.lansator {
+  height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  gap: 4vmin; padding: 5vmin 6vmin;
+}
+.dala {
+  position: relative; border: 0; border-radius: 5vmin; color: var(--alb);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vmin;
+  font: inherit; font-weight: 800; font-size: 4.2vmin; letter-spacing: 0.01em;
+  box-shadow: 0 1.2vmin 0 rgba(0, 0, 0, 0.18);
+  transition: transform 160ms cubic-bezier(.3, 1.6, .5, 1), box-shadow 160ms;
+  outline: none; cursor: pointer;
+}
+.dala svg { width: 62%; height: 68%; }
+.dala.ales { transform: scale(1.045); box-shadow: 0 0 0 1.2vmin var(--alb), 0 1.8vmin 0 rgba(0, 0, 0, 0.2); }
+.dala.ales svg { animation: salt 900ms ease-in-out infinite; }
+@keyframes salt { 50% { transform: translateY(-1.2vmin); } }
+.dala.fara-net { filter: grayscale(0.7); opacity: 0.6; }
+.yt { background: var(--rosu); }
+.masina { background: var(--verde); }
+.racheta { background: var(--albastru); }
+.oras { background: var(--portocaliu); }
+@media (prefers-reduced-motion: reduce) { .dala.ales svg { animation: none; } .dala { transition: none; } }
+
+/* ---------- jocul ---------- */
+.joc { background: #000; }
+.joc canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+.buton-acasa {
+  position: fixed; left: 20px; top: 20px; width: 84px; height: 84px; border-radius: 50%;
+  border: 0; background: rgba(255, 255, 255, 0.92); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+  display: grid; place-items: center; cursor: pointer; z-index: 5;
+}
+.buton-acasa svg { width: 50px; height: 50px; }
+
+/* ---------- al doilea jucător (laptopul tău) ---------- */
+.doi-stare {
+  position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
+  background: var(--fundal); z-index: 4;
+}
+.doi-stare h1 { font-size: 34px; margin-bottom: 12px; }
+.doi-stare p { font-size: 19px; max-width: 34em; line-height: 1.5; }
+.doi-bec { position: fixed; right: 16px; top: 14px; z-index: 6; font-size: 14px; font-weight: 600;
+  background: rgba(255, 255, 255, 0.9); color: var(--text); padding: 6px 12px; border-radius: 999px; }
+.doi-bec::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #2FA84F; margin-right: 8px; }
+.doi-bec.rau::before { background: #E63B2E; }
+
+/* ---------- pentru părinte ---------- */
+.parinte { overflow: auto; background: #F3F5F7; color: #1C2733; }
+.parinte main { max-width: 760px; margin: 0 auto; padding: 32px 24px 60px; }
+.parinte h1 { font-size: 28px; margin-bottom: 4px; }
+.parinte .sub { color: #5B6977; margin-bottom: 24px; }
+.parinte section { background: #fff; border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+.parinte h2 { font-size: 17px; margin-bottom: 12px; }
+.parinte .rand { display: flex; align-items: center; gap: 12px; margin: 8px 0; flex-wrap: wrap; }
+.parinte label { min-width: 120px; }
+.parinte input[type=range] { flex: 1; min-width: 200px; accent-color: #2D6BE0; }
+.parinte button, .parinte .btn {
+  font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer;
+  background: #E7ECF1; color: #1C2733;
+}
+.parinte button.principal { background: #2D6BE0; color: #fff; }
+.parinte button.pericol { background: #FBE3E1; color: #B3261E; }
+.parinte button[aria-pressed=true] { background: #2D6BE0; color: #fff; }
+.parinte input[type=password], .parinte input[type=text] { font: inherit; padding: 10px 12px; border: 1px solid #C9D1DA; border-radius: 10px; min-width: 240px; }
+.parinte ul { list-style: none; padding: 0; }
+.parinte li button { width: 100%; text-align: left; display: flex; justify-content: space-between; background: #F3F5F7; margin-bottom: 6px; }
+.parinte code { background: #EEF2F6; padding: 3px 8px; border-radius: 6px; font-size: 15px; }
+.parinte .mesaj { color: #5B6977; min-height: 1.4em; }

@@ -28,3 +28,17 @@ polkit.addRule(function (action, subject) {
     return polkit.Result.YES;
   }
 });
+
+// Ecranul copilului (contul „copii”, așezat la laptop): pagina pentru părinte poate conecta Wi-Fi-ul
+// și pornește actualizarea ACM OS. Doar acestea; repornirea și oprirea sunt permise oricui stă la laptop.
+polkit.addRule(function (action, subject) {
+  if (subject.user == "copii" && subject.local && subject.active &&
+      (action.id == "org.freedesktop.NetworkManager.settings.modify.system" ||
+       action.id == "org.freedesktop.NetworkManager.network-control" ||
+       action.id == "org.freedesktop.NetworkManager.wifi.scan" ||
+       action.id == "org.freedesktop.NetworkManager.enable-disable-wifi" ||
+       (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "acm-actualizare.service" && action.lookup("verb") == "start"))) {
+    return polkit.Result.YES;
+  }
+});

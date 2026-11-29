@@ -54,3 +54,12 @@ gcompris-qt                  # jocuri care te învață
 tuxpaint                     # desen
 ktuberling                   # Cartoful
 fonts-noto-color-emoji
+
+# --- ecranul copilului (ACM OS 1.0) ---
+cage                         # un singur program pe tot ecranul (Wayland), fără efecte grafice
+greetd                       # pornește direct ecranul copilului, fără parolă
+chromium                     # browserul ecranului de copil (acceptă extensia ACM Acasă)
+network-manager              # Wi-Fi din pagina pentru părinte (nmcli)
+brightnessctl                # luminozitatea
+avahi-daemon                 # numele macbook-copii.local pentru al doilea jucător
+libnss-mdns

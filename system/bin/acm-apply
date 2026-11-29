@@ -241,9 +241,28 @@ KIDS
   ok "mod copii pregătit"
 fi
 
+# 9b. Ecranul copilului (ACM OS 1.0): la pornire intră direct în ecranul cu butoane mari,
+# fără KDE (desktopul și Chrome cu accelerare blocau laptopul). Laptopul se numește macbook-copii,
+# ca al doilea jucător să-l găsească pe Wi-Fi: http://macbook-copii.local:7070/doi
+if [ "$IMAGE" != 1 ]; then
+  if [ "$(hostname)" != macbook-copii ]; then
+    old="$(hostname)"
+    hostnamectl set-hostname macbook-copii 2>/dev/null || echo macbook-copii > /etc/hostname
+    sed -i -E "s/^(127\.0\.1\.1[[:space:]]+).*/\1macbook-copii/" /etc/hosts
+    grep -q '^127\.0\.1\.1' /etc/hosts || echo "127.0.1.1 macbook-copii" >> /etc/hosts
+    ok "numele laptopului: macbook-copii (era $old)"
+  fi
+  systemctl enable -q avahi-daemon.service 2>/dev/null || true
+  systemctl enable -q acm-actualizare-auto.timer 2>/dev/null || true
+  # prima dată trece pe ecranul copilului; după aceea rămâne cum a ales adultul (sudo acm-copii oprit)
+  if [ "$(cat "$ACM_STATE/ecran-copil" 2>/dev/null)" != oprit ]; then
+    "$SYS/bin/acm-copii" pornit || warn "ecranul copilului nu s-a putut porni"
+  fi
+fi
+
 # 10. Comenzile ACM și versiunea
 ln -sf "$SYS/bin/acm-update" /usr/local/bin/acm-update
 ln -sf "$SYS/bin/acm-apply"  /usr/local/bin/acm-apply
-for c in acm-theme acm-battery acm-setari acm-ctl acm-apps acm-prio acm-aplicatii; do ln -sf "$SYS/bin/$c" "/usr/local/bin/$c"; done
+for c in acm-theme acm-battery acm-setari acm-ctl acm-apps acm-prio acm-aplicatii acm-copii; do ln -sf "$SYS/bin/$c" "/usr/local/bin/$c"; done
 printf 'NAME="ACM OS"\nVERSION=%s\n' "$VERSION" > /etc/acm-release
 ok "ACM OS $VERSION aplicat"
